@@ -1,0 +1,61 @@
+--- pk3DS.Core/Modding/TMTable.cs	2026-10-28 16:31:15.899016789 -0700
++++ pk3DS.Core/Modding/TMTable.cs	2026-10-28 16:31:17.356894095 -0700
+@@ -82,17 +82,30 @@
+         error = "";
+         // TM01 Work Up (526), TM02 Dragon Claw (337), TM03 Psyshock (473)
+         byte[] sig = [0x0E, 0x02, 0x51, 0x01, 0xD9, 0x01];
+-        var hits = new List<int>();
+-        for (int i = 0; i + sig.Length <= code.Length; i++)
++        var hits = FindAll(code, sig);
++        int moveOfs, itemOfs;
++        if (hits.Count == 1)
+         {
+-            int k = 0;
+-            while (k < sig.Length && code[i + k] == sig[k]) k++;
+-            if (k == sig.Length) hits.Add(i);
++            moveOfs = hits[0];
++            itemOfs = moveOfs - ItemDelta;
++            if (itemOfs < 0) { error = "item table would start before the file"; return null; }
++        }
++        else
++        {
++            // The move table stops matching the signature as soon as TM01-TM03 are randomized, which used to
++            // lock the editor out of a table it had just written. The TM item ids (328, 329, ... = TM01, TM02, ...)
++            // never change, so find the table through them: it sits ItemDelta bytes before the moves.
++            byte[] itemSig = [0x48, 0x01, 0x49, 0x01, 0x4A, 0x01, 0x4B, 0x01, 0x4C, 0x01, 0x4D, 0x01, 0x4E, 0x01, 0x4F, 0x01];
++            var itemHits = FindAll(code, itemSig);
++            if (itemHits.Count != 1)
++            {
++                error = $"TM move signature found {hits.Count} times (need exactly 1), and the TM item table {itemHits.Count} times";
++                return null;
++            }
++            itemOfs = itemHits[0];
++            moveOfs = itemOfs + ItemDelta;
++            if (moveOfs + 6 > code.Length) { error = "TM move table would end after the file"; return null; }
+         }
+-        if (hits.Count != 1) { error = $"TM move signature found {hits.Count} times (need exactly 1)"; return null; }
+-        int moveOfs = hits[0];
+-        int itemOfs = moveOfs - ItemDelta;
+-        if (itemOfs < 0) { error = "item table would start before the file"; return null; }
+ 
+         var counts = new SortedSet<int>();
+         foreach (int lit in LiteralsEqual(code, (uint)(moveOfs + LoadAddress)))
+@@ -111,6 +124,18 @@
+         return new TMTable(Kind.Stock, count, moveOfs, itemOfs);
+     }
+ 
++    private static List<int> FindAll(byte[] code, byte[] sig)
++    {
++        var hits = new List<int>();
++        for (int i = 0; i + sig.Length <= code.Length; i++)
++        {
++            int k = 0;
++            while (k < sig.Length && code[i + k] == sig[k]) k++;
++            if (k == sig.Length) hits.Add(i);
++        }
++        return hits;
++    }
++
+     private static IEnumerable<int> LiteralsEqual(byte[] c, uint value)
+     {
+         for (int i = 0; i + 4 <= c.Length; i += 4)

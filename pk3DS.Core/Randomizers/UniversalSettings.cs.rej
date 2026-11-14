@@ -1,0 +1,10 @@
+--- pk3DS.Core/Randomizers/UniversalSettings.cs	2026-11-04 17:46:28.063269057 -0700
++++ pk3DS.Core/Randomizers/UniversalSettings.cs	2026-11-04 17:46:28.061795939 -0700
+@@ -80,7 +80,6 @@
+     // Trainer team gimmick toggles
+     public bool NoMegaEvolution { get; set; } = false;
+     public bool NoZMoves { get; set; } = false;
+-    public bool TrainerBossMegaZ { get; set; } = false;
+     public bool TrainerFullIVs { get; set; } = true;
+ 
+     // Pokemon Types

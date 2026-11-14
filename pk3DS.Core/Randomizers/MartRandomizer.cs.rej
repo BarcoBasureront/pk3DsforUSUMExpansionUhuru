@@ -1,0 +1,19 @@
+--- pk3DS.Core/Randomizers/MartRandomizer.cs	2026-11-13 05:09:53.774392751 -0700
++++ pk3DS.Core/Randomizers/MartRandomizer.cs	2026-11-12 17:44:10.752688231 -0700
+@@ -330,7 +330,7 @@
+ 
+     private static readonly string[] NonShopNameParts =
+     [
+-        "zring", "zpowerring", "pulseraz", "petal", "petalo", "coupon", "cupon", "dynamaxband", "bandadinamax", "teraorb", "orbeteracristal",
++        "zring", "pulseraz", "petal", "petalo", "coupon", "cupon", "dynamaxband", "bandadinamax", "teraorb", "orbeteracristal",
+         "zygardecube", "cubozygarde", "pokeflute", "pokeflauta", "pokeballajena", "strangeball", "foreignball",
+     ];
+ 
+@@ -404,7 +404,6 @@
+                 if (keys.Contains((ushort)i) || zs.Contains((ushort)i) || ZCrystalFilter.IsZCrystalName(nm)) continue;
+                 if (pk3DS.Core.Modding.UhuruGuard.Active && !IsUhuruWanted(i) && (IsUhuruJunkId(i) || IsJunkName(nm))) continue;
+                 if (IsBattleStatItem(i, nm)) continue; // X items (and their x2/x3/x6 versions) are rarely used, so they are not handed out at random
+-                if (IsJunkName(nm) && !(pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i))) continue; // Z-Ring, petals, coupons, Z-Crystals... on any ROM
+                 if (banBadItems && Array.IndexOf(BannedItems, i) >= 0) continue;
+                 if (banRegularItems && RegularShopItemNames.Contains(NormalizeItemName(nm))) continue;
+                 if (banOverpoweredItems && OverpoweredShopItemNames.Contains(NormalizeItemName(nm))) continue;

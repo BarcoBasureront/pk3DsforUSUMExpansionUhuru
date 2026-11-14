@@ -1,0 +1,46 @@
+--- pk3DS.Core/Game/GameConfig.cs	2026-10-29 13:04:48.855348615 -0700
++++ pk3DS.Core/Game/GameConfig.cs	2026-10-29 13:04:49.266968832 -0700
+@@ -196,7 +196,7 @@
+         try
+         {
+             var gr = GetGARCReference("gametext");
+-            var english = gr == null ? null : GetGARCByReference(gr.GetRelativeGARC(2, gr.Name));
++            var english = gr == null ? null : LoadTextGarc(gr, 2);
+             if (english?.Files == null) return;
+             foreach (var name in new[] { TextName.ItemNames, TextName.MoveNames })
+             {
+@@ -309,6 +309,16 @@
+ 
+     public string RomFS, ExeFS;
+ 
++    // GetGARCByReference(reference) ignores the reference's own language offset: it re-resolves the archive by NAME
++    // with the selected language, so asking it for the English text returned the selected language again. This
++    // opens the requested language slot straight from its path.
++    private GARCFile LoadTextGarc(GARCReference gr, int slot)
++    {
++        var rel = gr.GetRelativeGARC(slot, gr.Name);
++        string path = Path.Combine(RomFS, rel.Reference);
++        return new GARCFile(new GARC.MemGARC(path), rel, path);
++    }
++
+     public GARCReference GetGARCReference(string name) { return Files?.FirstOrDefault(f => f.Name == name); }
+     public TextVariableCode GetVariableCode(string name) { return Variables?.FirstOrDefault(v => v.Name == name); }
+     public TextVariableCode GetVariableName(int value) { return Variables?.FirstOrDefault(v => v.Code == value); }
+@@ -332,7 +342,7 @@
+             if (!_englishLogic.TryGetValue(file, out var en))
+             {
+                 var gr = GetGARCReference("gametext");
+-                var english = gr == null ? null : GetGARCByReference(gr.GetRelativeGARC(2, gr.Name));
++                var english = gr == null ? null : LoadTextGarc(gr, 2);
+                 var tr = GetGameText(file);
+                 en = english?.Files != null && tr != null && tr.Index < english.Files.Length
+                     ? new TextFile(this, english.Files[tr.Index], RemapCharacters).Lines : null;
+@@ -440,7 +450,7 @@
+             {
+                 if (Language == 2) return GetText(TextName.ItemNames);
+                 var gr = GetGARCReference("gametext");
+-                var english = gr == null ? null : GetGARCByReference(gr.GetRelativeGARC(2, gr.Name));
++                var english = gr == null ? null : LoadTextGarc(gr, 2);
+                 var tr = GetGameText(TextName.ItemNames);
+                 if (english?.Files != null && tr != null && tr.Index < english.Files.Length)
+                     return _englishItems = new TextFile(this, english.Files[tr.Index], RemapCharacters).Lines;

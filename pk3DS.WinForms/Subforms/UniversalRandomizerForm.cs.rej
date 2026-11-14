@@ -1,0 +1,44 @@
+--- pk3DS.WinForms/Subforms/UniversalRandomizerForm.cs	2026-11-04 17:46:28.070666977 -0700
++++ pk3DS.WinForms/Subforms/UniversalRandomizerForm.cs	2026-11-04 17:46:28.069206230 -0700
+@@ -96,7 +96,7 @@
+     private CheckBox CHK_DiverseBoss, CHK_DiverseImportant, CHK_DiverseRegular;
+     private RadioButton RB_StyleUnchanged, RB_StyleRandom, RB_StyleSingle;
+     private ComboBox CB_BattleStyle;
+-    private CheckBox CHK_TrainerDoubleBattle, CHK_TrainerBetterMovesets, CHK_RivalCarriesStarter, CHK_TrainerSimilarStrength, CHK_TrainerWeightTypes, CHK_TrainerNoLegendaries, CHK_TrainerNoEarlyWonderGuard, CHK_TrainerAllowAltFormes, CHK_TrainerSwapMega, CHK_TrainerRandomShiny, CHK_RandomizeTrainerNames, CHK_RandomizeTrainerClassNames, CHK_TrainerNoMegaEvolution, CHK_TrainerNoZMoves, CHK_TrainerBossMegaZ, CHK_TrainerFullIVs, CHK_UpgradeVanillaTrainers, CHK_UhuruOneTeam, CHK_UhuruKeepPwt, CHK_UhuruShufflePwt;
++    private CheckBox CHK_TrainerDoubleBattle, CHK_TrainerBetterMovesets, CHK_RivalCarriesStarter, CHK_TrainerSimilarStrength, CHK_TrainerWeightTypes, CHK_TrainerNoLegendaries, CHK_TrainerNoEarlyWonderGuard, CHK_TrainerAllowAltFormes, CHK_TrainerSwapMega, CHK_TrainerRandomShiny, CHK_RandomizeTrainerNames, CHK_RandomizeTrainerClassNames, CHK_TrainerNoMegaEvolution, CHK_TrainerNoZMoves, CHK_TrainerFullIVs, CHK_UpgradeVanillaTrainers, CHK_UhuruOneTeam, CHK_UhuruKeepPwt, CHK_UhuruShufflePwt;
+     private CheckBox CHK_AddBossPk, CHK_AddImportantPk, CHK_AddRegularPk;
+     private NumericUpDown NUD_AddBossCount, NUD_AddImportantCount, NUD_AddRegularCount;
+     private CheckBox CHK_ItemBossPk, CHK_ItemImportantPk, CHK_ItemRegularPk, CHK_ItemConsumableOnly, CHK_ItemSensibleOnly, CHK_ItemHighestLevelOnly;
+@@ -648,7 +648,6 @@
+         CHK_TrainerNoZMoves = new CheckBox { Text = "No Z-Moves", Location = new Point(580, 240), AutoSize = true };
+         CHK_TrainerFullIVs = new CheckBox { Text = "31 IVs (else random)", Location = new Point(580, 262), AutoSize = true, Checked = true };
+         CHK_UpgradeVanillaTrainers = new CheckBox { Text = "Upgrade unrandomized trainers", Location = new Point(580, 284), AutoSize = true };
+-        CHK_TrainerBossMegaZ = new CheckBox { Text = "Boss/Important: force Mega and/or Z", Location = new Point(580, 306), AutoSize = true };
+         // Uhuru only (trdata has 5 difficulty blocks): hidden on other ROMs.
+         bool uhuru = Main.Config?.Info is { TrainerBaseCount: > 0 };
+         CHK_UhuruOneTeam = new CheckBox { Text = "Uhuru: one team for all difficulties", Location = new Point(20, 300), AutoSize = true, Checked = true, Visible = uhuru, Enabled = uhuru };
+@@ -659,7 +658,7 @@
+         new ToolTip().SetToolTip(CHK_UhuruShufflePwt, "Shuffle which slot each Pokemon World Tournament trainer sits in (script 217). The same 146 trainers stay in the pool; flag-gated slots keep their gates, so a gated slot can now hold a different trainer.");
+         new ToolTip().SetToolTip(CHK_UpgradeVanillaTrainers, "Trainer Pokemon you did not randomize get competitively better moves, items and EVs. Off: they stay exactly as the game shipped them.");
+ 
+-        GB_Trainers.Controls.AddRange(new Control[] { L_TrainerMode, CB_TrainerMode, CHK_TrainerBetterMovesets, CHK_TrainerAvoidDuplicates, L_AddPk, CHK_AddBossPk, NUD_AddBossCount, CHK_AddImportantPk, NUD_AddImportantCount, CHK_AddRegularPk, NUD_AddRegularCount, L_HeldItems, CHK_ItemBossPk, CHK_ItemImportantPk, CHK_ItemRegularPk, CHK_ItemConsumableOnly, CHK_ItemSensibleOnly, CHK_ItemHighestLevelOnly, CHK_RivalCarriesStarter, CHK_TrainerSimilarStrength, CHK_TrainerWeightTypes, CHK_TrainerNoLegendaries, CHK_TrainerNoEarlyWonderGuard, CHK_TrainerAllowAltFormes, CHK_TrainerSwapMega, CHK_TrainerRandomShiny, CHK_UhuruOneTeam, CHK_UhuruKeepPwt, CHK_UhuruShufflePwt, L_Diverse, CHK_DiverseBoss, CHK_DiverseImportant, CHK_DiverseRegular, GB_BattleStyle, CHK_RandomizeTrainerNames, CHK_RandomizeTrainerClassNames, CHK_ForceFullyEvolved, TB_ForceFullyEvolvedLevel, L_ForceFullyEvolvedVal, L_TrLevel, TB_TrainerLevelMod, L_TrainerLevelModVal, CHK_PokemonLeagueUnique, NUD_PokemonLeagueCount, CHK_TrainerNoMegaEvolution, CHK_TrainerNoZMoves, CHK_TrainerBossMegaZ, CHK_TrainerFullIVs, CHK_UpgradeVanillaTrainers });
++        GB_Trainers.Controls.AddRange(new Control[] { L_TrainerMode, CB_TrainerMode, CHK_TrainerBetterMovesets, CHK_TrainerAvoidDuplicates, L_AddPk, CHK_AddBossPk, NUD_AddBossCount, CHK_AddImportantPk, NUD_AddImportantCount, CHK_AddRegularPk, NUD_AddRegularCount, L_HeldItems, CHK_ItemBossPk, CHK_ItemImportantPk, CHK_ItemRegularPk, CHK_ItemConsumableOnly, CHK_ItemSensibleOnly, CHK_ItemHighestLevelOnly, CHK_RivalCarriesStarter, CHK_TrainerSimilarStrength, CHK_TrainerWeightTypes, CHK_TrainerNoLegendaries, CHK_TrainerNoEarlyWonderGuard, CHK_TrainerAllowAltFormes, CHK_TrainerSwapMega, CHK_TrainerRandomShiny, CHK_UhuruOneTeam, CHK_UhuruKeepPwt, CHK_UhuruShufflePwt, L_Diverse, CHK_DiverseBoss, CHK_DiverseImportant, CHK_DiverseRegular, GB_BattleStyle, CHK_RandomizeTrainerNames, CHK_RandomizeTrainerClassNames, CHK_ForceFullyEvolved, TB_ForceFullyEvolvedLevel, L_ForceFullyEvolvedVal, L_TrLevel, TB_TrainerLevelMod, L_TrainerLevelModVal, CHK_PokemonLeagueUnique, NUD_PokemonLeagueCount, CHK_TrainerNoMegaEvolution, CHK_TrainerNoZMoves, CHK_TrainerFullIVs, CHK_UpgradeVanillaTrainers });
+ 
+         // Totem Pokemon
+         // Balanced difficulty row (extra strip at the bottom of the trainer box; the totem box moves down to make room).
+@@ -1498,7 +1497,6 @@
+             RandomizeTrainerClassNames = CHK_RandomizeTrainerClassNames.Checked,
+             NoMegaEvolution = CHK_TrainerNoMegaEvolution.Checked,
+             NoZMoves = CHK_TrainerNoZMoves.Checked,
+-            TrainerBossMegaZ = CHK_TrainerBossMegaZ.Checked,
+             TrainerFullIVs = CHK_TrainerFullIVs.Checked,
+ 
+             AddPokemonBossTrainers = CHK_AddBossPk.Checked,
+@@ -1804,7 +1802,6 @@
+         CHK_RandomizeTrainerClassNames.Checked = s.RandomizeTrainerClassNames;
+         CHK_TrainerNoMegaEvolution.Checked = s.NoMegaEvolution;
+         CHK_TrainerNoZMoves.Checked = s.NoZMoves;
+-        CHK_TrainerBossMegaZ.Checked = s.TrainerBossMegaZ;
+         CHK_TrainerFullIVs.Checked = s.TrainerFullIVs;
+ 
+         CHK_AddBossPk.Checked = s.AddPokemonBossTrainers;

@@ -1,0 +1,13 @@
+--- pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-02 21:49:05.408055416 -0700
++++ pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-02 23:35:37.820590214 -0700
+@@ -952,7 +952,9 @@
+                                 bool slotChanged = pk.Species != preMapSpecies;
+                                 bool upgrade = slotChanged || Settings.UpgradeVanillaTrainers;
+                                 if (Settings.BetterTrainerMovesets && upgrade)
+-                                    pk.Moves = moveRand.GetRandomMoveset(pk.Species);
++                                    // "Better Movesets": a set the Pokemon can really have at this level, from its own (possibly randomized)
++                                    // level-up learnset, not a draw from every move in the game.
++                                    pk.Moves = LevelAppropriateMoves(pk.Species, pk.Form, pk.Level) ?? moveRand.GetRandomMoveset(pk.Species);
+                                 if (shouldAddHeldItems && (pk.Item == 0 || Settings.WildRandomizeHeldItems))
+                                 {
+                                     pk.Item = sensibleItems[Util.Random32() % sensibleItems.Length];
