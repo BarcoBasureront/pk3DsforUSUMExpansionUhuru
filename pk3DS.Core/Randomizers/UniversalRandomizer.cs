@@ -603,6 +603,25 @@ public class UniversalRandomizer
                             }
                         }
                     }
+                    // Uhuru + level boost (+%): no Pokemon may end up above the highest level its slot has in ANY difficulty in the
+                    // original data (the hardest difficulty is already at the level caps). Measured before anything is changed.
+                    Dictionary<(int Id, int Slot), int> boostCapSlot = null;
+                    Dictionary<int, int> boostCapTrainer = null;
+                    if (b > 0 && Settings.TrainerLevelModifierPercent > 0)
+                    {
+                        boostCapSlot = new Dictionary<(int, int), int>();
+                        boostCapTrainer = new Dictionary<int, int>();
+                        for (int k = 0; k < trp.Length && k < TrainerBlocks.TrpokeBlocks * b; k++)
+                        {
+                            int baseId = k % b, count = TrainerBlocks.TeamCount(trp[k].Length);
+                            for (int j = 0; j < count; j++)
+                            {
+                                int lv = trp[k][(j * TrainerPoke7.SIZE) + 0xE];
+                                boostCapSlot[(baseId, j)] = boostCapSlot.TryGetValue((baseId, j), out int o1) ? Math.Max(o1, lv) : lv;
+                                boostCapTrainer[baseId] = boostCapTrainer.TryGetValue(baseId, out int o2) ? Math.Max(o2, lv) : lv;
+                            }
+                        }
+                    }
                     int loopEnd = b > 0 ? trp.Length : Math.Min(trd.Length, trp.Length);
 
                     for (int i = 1; i < loopEnd; i++)
@@ -962,7 +981,16 @@ public class UniversalRandomizer
 
                             // The level boost goes first, so "fully evolved from level N" is judged on the level the Pokemon really ends up with.
                             if (Settings.TrainerLevelModifierPercent != 0)
-                                pk.Level = (byte)Math.Min(100, (int)Math.Max(1, pk.Level * (1 + (Settings.TrainerLevelModifierPercent / 100m))));
+                            {
+                                int before = pk.Level;
+                                int boosted = Math.Min(100, (int)Math.Max(1, pk.Level * (1 + (Settings.TrainerLevelModifierPercent / 100m))));
+                                if (boostCapSlot != null && id >= 0)
+                                {
+                                    int cap = boostCapSlot.TryGetValue((id, pkIdx), out int cs) ? cs : (boostCapTrainer.TryGetValue(id, out int ct) ? ct : 100);
+                                    boosted = Math.Min(boosted, Math.Max(cap, before));
+                                }
+                                pk.Level = (byte)boosted;
+                            }
 
                             int evoLevel = pk.Level;
                             if (slotMaxLevel != null && blk == 0 && slotMaxLevel.TryGetValue((id, pkIdx), out int maxLv))
@@ -3537,12 +3565,27 @@ public class UniversalRandomizer
 
     // Picks moves for variety, not strength: at least one damaging move when there is one, then a weighted draw where damaging
     // moves count double and STAB another 1.5x. Power is never compared, so a Lv 40 team is not all its biggest hits.
+    // How often each move has been handed out in this run, so moves every Pokemon learns early (Work Up, Substitute...)
+    // do not dominate: a move used more than the average move gets a smaller weight.
+    private readonly Dictionary<int, int> _trainerMoveUse = [];
+    private int _trainerMoveUseTotal;
+
     private List<int> PickVariedMoves(List<int> pool, int count, int[] types, List<int> already)
     {
         var result = new List<int>(already);
         var remaining = pool.Where(m => !result.Contains(m)).ToList();
         bool Damaging(int m) => Config.Moves[m].Power > 0;
-        double Weight(int m) => Damaging(m) ? (types.Contains(Config.Moves[m].Type) ? 3.0 : 2.0) : 1.0;
+        double Weight(int m)
+        {
+            double w = Damaging(m) ? (types.Contains(Config.Moves[m].Type) ? 3.0 : 2.0) : 1.0;
+            if (_trainerMoveUseTotal > 40 && _trainerMoveUse.Count > 0)
+            {
+                double mean = (double)_trainerMoveUseTotal / _trainerMoveUse.Count;
+                _trainerMoveUse.TryGetValue(m, out int use);
+                w /= 1.0 + (use / mean); // never used: x1, average: x0.5, 4x the average: x0.2
+            }
+            return w;
+        }
 
         while (result.Count < count && remaining.Count > 0)
         {
@@ -3557,6 +3600,8 @@ public class UniversalRandomizer
             }
             result.Add(pick);
             remaining.Remove(pick);
+            _trainerMoveUse[pick] = _trainerMoveUse.GetValueOrDefault(pick) + 1;
+            _trainerMoveUseTotal++;
         }
         return result;
     }

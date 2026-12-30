@@ -388,6 +388,29 @@ public class MartRandomizer
     public static bool IsBattleStatItem(int id, string name) =>
         (id >= 55 && id <= 62) || (!string.IsNullOrEmpty(name) && BattleStatItemName.IsMatch(name));
 
+    // Ids the game itself files in the Key Items pocket (bit 1 of the pocket byte, the high byte of the u16 at offset 8 of each
+    // 36-byte Gen 7 item record). Read from the ROM's item table, so it also covers every key/unused item the Expansion adds.
+    private static HashSet<int> _keyPocketIds = [];
+
+    public static void LoadKeyPocket(GameConfig config)
+    {
+        try
+        {
+            var set = new HashSet<int>();
+            if (config != null && config.Generation == 7)
+            {
+                var files = config.GetGARCData("item")?.Files;
+                if (files != null)
+                    for (int i = 0; i < files.Length; i++)
+                        if (files[i] != null && files[i].Length >= 10 && (files[i][9] & 2) != 0) set.Add(i);
+            }
+            _keyPocketIds = set;
+        }
+        catch { _keyPocketIds = []; }
+    }
+
+    public static bool IsKeyPocketItem(int id) => _keyPocketIds.Contains(id);
+
     public static int[] BuildItemPool(GameConfig config, int maxItemID, bool banBadItems, bool banRegularItems = false, bool banOverpoweredItems = false)
     {
         try
@@ -397,6 +420,7 @@ public class MartRandomizer
             int max = Math.Max(maxItemID, names.Length - 1);
             int garc = config.GetGARCData("item")?.Files.Length ?? 0;
             if (garc > 0) max = Math.Min(max, garc - 1);
+            LoadKeyPocket(config);
             var keys = new HashSet<ushort>(Legal.Pouch_Key_SM);
             var zs = new HashSet<ushort>(Legal.Pouch_ZCrystal_SM.Concat(Legal.Pouch_ZCrystal_USUM));
             var pool = new List<int>();
@@ -407,6 +431,7 @@ public class MartRandomizer
                 if (System.Text.RegularExpressions.Regex.IsMatch(nm, @"^Item \d+$")) continue; // padding placeholder
                 if (keys.Contains((ushort)i) || zs.Contains((ushort)i) || ZCrystalFilter.IsZCrystalName(nm)) continue;
                 if (pk3DS.Core.Modding.UhuruGuard.Active && !IsUhuruWanted(i) && (IsUhuruJunkId(i) || IsJunkName(nm))) continue;
+                if (IsKeyPocketItem(i) && !(pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i))) continue; // anything the game files as a key item
                 if (IsBattleStatItem(i, nm)) continue; // X items (and their x2/x3/x6 versions) are rarely used, so they are not handed out at random
                 if (IsJunkName(nm) && !(pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i))) continue; // Z-Ring, petals, coupons, Z-Crystals... on any ROM
                 if (banBadItems && Array.IndexOf(BannedItems, i) >= 0) continue;
@@ -438,7 +463,7 @@ public class MartRandomizer
     {
         if (id <= 0) return false;
         if (pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(id)) return false;
-        if (IsJunkName(name) || Legal.Pouch_Key_SM.Contains((ushort)id)) return true;
+        if (IsJunkName(name) || Legal.Pouch_Key_SM.Contains((ushort)id) || IsKeyPocketItem(id)) return true;
         foreach (var (from, to) in NonShopRanges)
             if (id >= from && id <= to) return true;
         return false;
@@ -450,12 +475,13 @@ public class MartRandomizer
     {
         if (pool == null) return null;
         string[] names = config.GetText(TextName.ItemNames);
+        LoadKeyPocket(config);
         var keys = new HashSet<ushort>(Legal.Pouch_Key_SM);
         var kept = pool.Where(i =>
         {
             if (pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i)) return true;
             string nm = names != null && i < names.Length ? names[i] : null;
-            if (IsTMOrHM(i, nm) || keys.Contains((ushort)i) || IsJunkName(nm)) return false;
+            if (IsTMOrHM(i, nm) || keys.Contains((ushort)i) || IsKeyPocketItem(i) || IsJunkName(nm)) return false;
             foreach (var (from, to) in NonShopRanges)
                 if (i >= from && i <= to) return false;
             return true;

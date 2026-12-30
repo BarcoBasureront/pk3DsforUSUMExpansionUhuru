@@ -1,0 +1,46 @@
+--- a/pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-13 22:58:50.329466512 -0700
++++ b/pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-14 14:42:23.024948657 -0700
+@@ -603,6 +603,25 @@
+                             }
+                         }
+                     }
++                    // Uhuru + level boost (+%): no Pokemon may end up above the highest level its slot has in ANY difficulty in the
++                    // original data (the hardest difficulty is already at the level caps). Measured before anything is changed.
++                    Dictionary<(int Id, int Slot), int> boostCapSlot = null;
++                    Dictionary<int, int> boostCapTrainer = null;
++                    if (b > 0 && Settings.TrainerLevelModifierPercent > 0)
++                    {
++                        boostCapSlot = new Dictionary<(int, int), int>();
++                        boostCapTrainer = new Dictionary<int, int>();
++                        for (int k = 0; k < trp.Length && k < TrainerBlocks.TrpokeBlocks * b; k++)
++                        {
++                            int baseId = k % b, count = TrainerBlocks.TeamCount(trp[k].Length);
++                            for (int j = 0; j < count; j++)
++                            {
++                                int lv = trp[k][(j * TrainerPoke7.SIZE) + 0xE];
++                                boostCapSlot[(baseId, j)] = boostCapSlot.TryGetValue((baseId, j), out int o1) ? Math.Max(o1, lv) : lv;
++                                boostCapTrainer[baseId] = boostCapTrainer.TryGetValue(baseId, out int o2) ? Math.Max(o2, lv) : lv;
++                            }
++                        }
++                    }
+                     int loopEnd = b > 0 ? trp.Length : Math.Min(trd.Length, trp.Length);
+ 
+                     for (int i = 1; i < loopEnd; i++)
+@@ -962,7 +981,16 @@
+ 
+                             // The level boost goes first, so "fully evolved from level N" is judged on the level the Pokemon really ends up with.
+                             if (Settings.TrainerLevelModifierPercent != 0)
+-                                pk.Level = (byte)Math.Min(100, (int)Math.Max(1, pk.Level * (1 + (Settings.TrainerLevelModifierPercent / 100m))));
++                            {
++                                int before = pk.Level;
++                                int boosted = Math.Min(100, (int)Math.Max(1, pk.Level * (1 + (Settings.TrainerLevelModifierPercent / 100m))));
++                                if (boostCapSlot != null && id >= 0)
++                                {
++                                    int cap = boostCapSlot.TryGetValue((id, pkIdx), out int cs) ? cs : (boostCapTrainer.TryGetValue(id, out int ct) ? ct : 100);
++                                    boosted = Math.Min(boosted, Math.Max(cap, before));
++                                }
++                                pk.Level = (byte)boosted;
++                            }
+ 
+                             int evoLevel = pk.Level;
+                             if (slotMaxLevel != null && blk == 0 && slotMaxLevel.TryGetValue((id, pkIdx), out int maxLv))

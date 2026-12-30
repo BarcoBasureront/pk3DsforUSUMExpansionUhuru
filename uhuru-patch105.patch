@@ -1,0 +1,40 @@
+--- a/pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-16 00:27:28.974840337 -0700
++++ b/pk3DS.Core/Randomizers/UniversalRandomizer.cs	2026-11-16 15:49:31.075735640 -0700
+@@ -3565,12 +3565,27 @@
+ 
+     // Picks moves for variety, not strength: at least one damaging move when there is one, then a weighted draw where damaging
+     // moves count double and STAB another 1.5x. Power is never compared, so a Lv 40 team is not all its biggest hits.
++    // How often each move has been handed out in this run, so moves every Pokemon learns early (Work Up, Substitute...)
++    // do not dominate: a move used more than the average move gets a smaller weight.
++    private readonly Dictionary<int, int> _trainerMoveUse = [];
++    private int _trainerMoveUseTotal;
++
+     private List<int> PickVariedMoves(List<int> pool, int count, int[] types, List<int> already)
+     {
+         var result = new List<int>(already);
+         var remaining = pool.Where(m => !result.Contains(m)).ToList();
+         bool Damaging(int m) => Config.Moves[m].Power > 0;
+-        double Weight(int m) => Damaging(m) ? (types.Contains(Config.Moves[m].Type) ? 3.0 : 2.0) : 1.0;
++        double Weight(int m)
++        {
++            double w = Damaging(m) ? (types.Contains(Config.Moves[m].Type) ? 3.0 : 2.0) : 1.0;
++            if (_trainerMoveUseTotal > 40 && _trainerMoveUse.Count > 0)
++            {
++                double mean = (double)_trainerMoveUseTotal / _trainerMoveUse.Count;
++                _trainerMoveUse.TryGetValue(m, out int use);
++                w /= 1.0 + (use / mean); // never used: x1, average: x0.5, 4x the average: x0.2
++            }
++            return w;
++        }
+ 
+         while (result.Count < count && remaining.Count > 0)
+         {
+@@ -3585,6 +3600,8 @@
+             }
+             result.Add(pick);
+             remaining.Remove(pick);
++            _trainerMoveUse[pick] = _trainerMoveUse.GetValueOrDefault(pick) + 1;
++            _trainerMoveUseTotal++;
+         }
+         return result;
+     }

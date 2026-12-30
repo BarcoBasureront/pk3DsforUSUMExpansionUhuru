@@ -411,6 +411,23 @@ public class MartRandomizer
 
     public static bool IsKeyPocketItem(int id) => _keyPocketIds.Contains(id);
 
+    // "Ban bad items": besides the fixed ids, everything that is useless as a reward is dropped by name (any language):
+    // Data Cards, nectars, Shoal Salt / Shell, mulch, and mail.
+    private static readonly string[] BadItemNameParts =
+    [
+        "tarjetadatos", "datacard", "nectar", "salcardumen", "shoalsalt", "conchacardumen", "shoalshell",
+        "abono", "mulch", "carta", "mail",
+    ];
+
+    public static bool IsBadItemName(string name)
+    {
+        string n = NormalizeItemName(name);
+        if (n.Length == 0) return false;
+        foreach (var part in BadItemNameParts)
+            if (n.Contains(part)) return true;
+        return false;
+    }
+
     public static int[] BuildItemPool(GameConfig config, int maxItemID, bool banBadItems, bool banRegularItems = false, bool banOverpoweredItems = false)
     {
         try
@@ -435,6 +452,7 @@ public class MartRandomizer
                 if (IsBattleStatItem(i, nm)) continue; // X items (and their x2/x3/x6 versions) are rarely used, so they are not handed out at random
                 if (IsJunkName(nm) && !(pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i))) continue; // Z-Ring, petals, coupons, Z-Crystals... on any ROM
                 if (banBadItems && Array.IndexOf(BannedItems, i) >= 0) continue;
+                if (banBadItems && IsBadItemName(nm) && !(pk3DS.Core.Modding.UhuruGuard.Active && IsUhuruWanted(i))) continue;
                 if (banRegularItems && RegularShopItemNames.Contains(NormalizeItemName(nm))) continue;
                 if (banOverpoweredItems && OverpoweredShopItemNames.Contains(NormalizeItemName(nm))) continue;
                 pool.Add(i);
