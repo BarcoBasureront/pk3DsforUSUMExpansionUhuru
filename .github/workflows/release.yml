@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: v2
+  RELEASE_TAG: v2
 
 jobs:
   release:
@@ -33,10 +33,10 @@ jobs:
           $out = "pk3DS.WinForms/bin/Release/net8.0-windows"
           if (-not (Test-Path "$out/pk3DS.WinForms.exe")) { throw "No se genero el ejecutable" }
           Get-ChildItem $out -Recurse -Filter *.pdb | Remove-Item
-          Compress-Archive -Path "$out/*" -DestinationPath "pk3DS-USUM-Expansion-Uhuru-$env:VERSION.zip"
+          Compress-Archive -Path "$out/*" -DestinationPath "pk3DS-USUM-Expansion-Uhuru-$env:RELEASE_TAG.zip"
       - name: Crear la release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:VERSION "pk3DS-USUM-Expansion-Uhuru-$env:VERSION.zip" --target $env:GITHUB_SHA --title "pk3DS USUM Expansion / Uhuru $env:VERSION" --notes-file .github/release-notes.md
+          gh release create $env:RELEASE_TAG "pk3DS-USUM-Expansion-Uhuru-$env:RELEASE_TAG.zip" --target $env:GITHUB_SHA --title "pk3DS USUM Expansion / Uhuru $env:RELEASE_TAG" --notes-file .github/release-notes.md
