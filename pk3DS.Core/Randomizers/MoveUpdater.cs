@@ -8,7 +8,7 @@ namespace pk3DS.Core.Randomizers;
 /// <summary>
 /// Brings the move data (type, category, power, accuracy, PP, priority) up to the current Scarlet/Violet values and,
 /// optionally, to Pokemon Champions. Moves Champions does not include keep their Scarlet/Violet values.
-/// Effect changes (secondary-effect chances, new flags) are not touched: only the numbers above.
+/// Effect changes (secondary-effect chances, new flags) are not touched: only the numbers above, plus Rock Slide's flinch chance.
 /// </summary>
 public static class MoveUpdater
 {
@@ -109,7 +109,7 @@ public static class MoveUpdater
             checkedCount++;
             var m = moves[id];
             bool changed = false;
-            int oldType = m.Type, oldCat = m.Category, oldPower = m.Power, oldAcc = m.Accuracy, oldPP = m.PP, oldPrio = m.Priority;
+            int oldType = m.Type, oldCat = m.Category, oldPower = m.Power, oldAcc = m.Accuracy, oldPP = m.PP, oldPrio = m.Priority, oldFlinch = m.Flinch;
 
             void Set<T>(Func<T> get, Action<T> set, T value) where T : IEquatable<T>
             {
@@ -128,6 +128,9 @@ public static class MoveUpdater
             Set(() => m.Accuracy, v => m.Accuracy = v, newAcc);
             if (m.Priority != (byte)(sbyte)row.Prio) { m.Priority = (byte)(sbyte)row.Prio; changed = true; }
 
+            // Champions (December 2026): Rock Slide's flinch chance drops from 30% to 20%.
+            if (champions && id == 157 && m.Flinch == 30) { m.Flinch = 20; changed = true; }
+
             if (changed)
             {
                 updated++;
@@ -138,6 +141,7 @@ public static class MoveUpdater
                 if (m.Accuracy != oldAcc) parts.Add($"precisión {(oldAcc is 0 or > 100 ? "nunca falla" : oldAcc.ToString())} -> {(m.Accuracy is 0 or > 100 ? "nunca falla" : m.Accuracy.ToString())}");
                 if (m.PP != oldPP) parts.Add($"PP {oldPP} -> {m.PP}");
                 if (m.Priority != oldPrio) parts.Add($"prioridad {(sbyte)oldPrio} -> {(sbyte)m.Priority}");
+                if (m.Flinch != oldFlinch) parts.Add($"retroceso {oldFlinch}% -> {m.Flinch}%");
                 string shown = moveNames != null && id < moveNames.Length && !string.IsNullOrWhiteSpace(moveNames[id]) ? moveNames[id] : row.Name;
                 if (parts.Count > 0) log.Add($"{shown} (#{id}): {string.Join(", ", parts)}");
             }

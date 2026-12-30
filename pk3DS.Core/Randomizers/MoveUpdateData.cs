@@ -915,13 +915,18 @@ public static class MoveUpdateData
     public static readonly (int Id, string Name, int Type, int Cat, int Power, int Acc, int PP, int Prio)[] ChampionsChanges =
     [
         (74, "Growth", 11, -1, -1, -1, -1, 99),
+        (103, "Screech", -1, -1, -1, 100, -1, 99),
         (152, "Crabhammer", -1, -1, -1, 95, -1, 99),
+        (157, "Rock Slide", -1, -1, -1, 95, -1, 99),
         (163, "Slash", -1, -1, 80, -1, -1, 99),
         (182, "Protect", -1, -1, -1, -1, 5, 99),
         (198, "Bone Rush", -1, -1, 30, -1, -1, 99),
         (201, "Sandstorm", -1, -1, -1, -1, 5, 99),
+        (211, "Steel Wing", -1, -1, -1, 100, -1, 99),
         (273, "Wish", -1, -1, -1, -1, 5, 99),
+        (319, "Metal Sound", -1, -1, -1, 100, -1, 99),
         (400, "Night Slash", -1, -1, -1, -1, 20, 99),
+        (524, "Frost Breath", -1, -1, -1, 100, -1, 99),
         (539, "Night Daze", -1, -1, 90, -1, -1, 99),
         (544, "Gear Grind", -1, -1, 60, 90, -1, 99),
         (588, "King's Shield", -1, -1, -1, -1, 5, 99),
