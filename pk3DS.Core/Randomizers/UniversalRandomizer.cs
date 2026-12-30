@@ -1640,6 +1640,16 @@ public class UniversalRandomizer
 
             MoveInfoRandomizer.Execute(moves, Settings, Util.Rand);
 
+            // Keep each attack's generic Z-Move in line with its (possibly new) type. Moves added by the Expansion
+            // (#729 on) also get their Z power recalculated, as their own data is often wrong.
+            for (int i = 1; i < moves.Length; i++)
+            {
+                if (moves[i] is not Move7 m7 || m7.Category == 0 || Legal.Z_Moves.Contains(i)) continue;
+                if (i >= 729) { m7.FixZMove(); continue; }
+                if (m7.ZMove is >= 622 and <= 657)
+                    m7.ZMove = 622 + Math.Clamp(m7.Type, 0, 17) * 2 + (m7.Category == 2 ? 1 : 0);
+            }
+
             if (Config.Generation == 7)
             {
                 var f = gm.Files;

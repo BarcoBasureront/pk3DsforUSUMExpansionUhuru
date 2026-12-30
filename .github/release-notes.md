@@ -1,14 +1,12 @@
-## Novedades desde la primera versión
+## Novedades de la v3
 
-**Ataques**
-- La opción "Pokémon Champions" incluye el parche del 2 de diciembre de 2026:
-  - Avalancha: precisión 95 y retroceso del 20 %.
-  - Chirrido, Eco Metálico, Ala de Acero y Aliento Gélido: precisión 100.
+**Battle Tree y Battle Royal**
+- Nuevo botón **Randomize Sets** en el editor: cambia Pokémon, ataques, naturaleza, EVs y objeto de los sets.
+  - Opciones: fuerza parecida al set original, sin legendarios ni singulares, solo evolucionados, y randomizar también el otro modo.
+  - Los ataques salen de los que cada especie aprende por nivel. Los Pokémon salen en su forma base.
 
-**Randomizer**
-- Uhuru: al subir el nivel de los entrenadores, ningún Pokémon supera el nivel más alto que su puesto tiene en los datos originales, en cualquier dificultad.
-- "Ban bad items" elimina más objetos inútiles (tarjetas de datos, néctares, sal y conchas cardumen, abonos y cartas).
-- Los movimientos aleatorios se repiten menos (por ejemplo, Avivar o Sustituto).
+**Movimientos Z**
+- Al randomizar o actualizar ataques con el Universal Randomizer, los movimientos Z genéricos se ajustan solos al tipo de cada ataque (incluidos los ataques nuevos del Expansion).
 
 ## Cómo usarlo
 1. Descarga el archivo `.zip` de abajo y descomprímelo en una carpeta nueva.

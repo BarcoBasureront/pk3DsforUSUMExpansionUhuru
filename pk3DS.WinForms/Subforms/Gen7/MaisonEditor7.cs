@@ -27,6 +27,7 @@ public partial class MaisonEditor7 : Form
 
         InitializeComponent();
         BuildStoredSetsHint(); // before Setup, which refreshes the list
+        BuildRandomizeButton();
         Setup();
         SetupChoiceList();
         RefreshSetList();
@@ -138,6 +139,70 @@ public partial class MaisonEditor7 : Form
     {
         int species = Main.Config.USUM ? 791 : 722; // Solgaleo or Rowlet
         WinFormsUtil.SetImage(PB_Mascot, WinFormsUtil.GetSprite(species, 0, 0, 0, Main.Config));
+    }
+
+    private void BuildRandomizeButton()
+    {
+        var button = new Button { Text = "Randomize Sets", Location = new Point(465, ClientSize.Height), Size = new Size(150, 30), FlatStyle = FlatStyle.Flat };
+        ClientSize = new Size(ClientSize.Width, ClientSize.Height + 38);
+        button.Click += B_Randomize_Click;
+        Controls.Add(button);
+    }
+
+    private void B_Randomize_Click(object sender, EventArgs e)
+    {
+        string current = royal ? "Battle Royal" : "Battle Tree";
+        string other = royal ? "Battle Tree" : "Battle Royal";
+
+        using var dialog = new Form
+        {
+            Text = "Randomize " + current, ClientSize = new Size(330, 190), FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent, MaximizeBox = false, MinimizeBox = false,
+        };
+        CheckBox Option(string text, int y, bool on)
+        {
+            var box = new CheckBox { Text = text, Location = new Point(15, y), AutoSize = true, Checked = on };
+            dialog.Controls.Add(box);
+            return box;
+        }
+        var similar = Option("Similar strength to the original set", 15, true);
+        var noLegends = Option("No legendary or mythical Pokémon", 43, true);
+        var evolved = Option("Only fully evolved Pokémon", 71, false);
+        var both = Option("Also randomize the " + other, 99, false);
+        var ok = new Button { Text = "Randomize", Location = new Point(130, 145), Size = new Size(90, 28), DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Cancel", Location = new Point(228, 145), Size = new Size(90, 28), DialogResult = DialogResult.Cancel };
+        dialog.Controls.AddRange([ok, cancel]);
+        dialog.AcceptButton = ok;
+        dialog.CancelButton = cancel;
+        WinFormsUtil.ApplyTheme(dialog);
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        SetPokemon(); // keep what is on screen before rewriting the sets
+        var randomizer = new pk3DS.Core.Randomizers.MaisonRandomizer(Main.Config)
+        {
+            SimilarStrength = similar.Checked, NoLegendaries = noLegends.Checked, FullyEvolvedOnly = evolved.Checked,
+        };
+        int count = randomizer.Execute(pkFiles);
+        if (count == 0) { WinFormsUtil.Alert("Nothing was randomized: the game data needed could not be read."); return; }
+
+        int otherCount = 0;
+        if (both.Checked)
+        {
+            var garc = Main.Config.GetGARCData("maisonpk" + (royal ? "N" : "S"));
+            var files = garc.Files;
+            otherCount = randomizer.Execute(files);
+            garc.Files = files;
+            garc.Save();
+        }
+
+        for (int i = 0; i < pkFiles.Length; i++)
+            RefreshPokemonName(i);
+        foreach (var img in choiceSprites.Values) img?.Dispose();
+        choiceSprites.Clear();
+        GetPokemon();
+        LB_Choices.Invalidate();
+        WinFormsUtil.Alert($"Randomized {count} {current} sets." + (both.Checked ? $" Randomized {otherCount} {other} sets." : ""),
+            "Close the editor to save.");
     }
 
     private void ChangeTrainer(object sender, EventArgs e)
