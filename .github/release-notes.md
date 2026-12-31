@@ -1,12 +1,10 @@
-## Novedades de la v3
+## Novedades de la v4
 
-**Battle Tree y Battle Royal**
-- Nuevo botón **Randomize Sets** en el editor: cambia Pokémon, ataques, naturaleza, EVs y objeto de los sets.
-  - Opciones: fuerza parecida al set original, sin legendarios ni singulares, solo evolucionados, y randomizar también el otro modo.
-  - Los ataques salen de los que cada especie aprende por nivel. Los Pokémon salen en su forma base.
+**MT**
+- Las descripciones de las MT coinciden con su ataque nuevo en **todos los idiomas** del juego, al randomizar y al guardar en el editor de MT.
+- Nuevo botón **Fix Descriptions** en el editor de MT: arregla las descripciones de una ROM ya randomizada, sin volver a randomizar.
 
-**Movimientos Z**
-- Al randomizar o actualizar ataques con el Universal Randomizer, los movimientos Z genéricos se ajustan solos al tipo de cada ataque (incluidos los ataques nuevos del Expansion).
+Incluye todo lo de la v3 (randomizar el Battle Tree y Battle Royal, y movimientos Z según el tipo).
 
 ## Cómo usarlo
 1. Descarga el archivo `.zip` de abajo y descomprímelo en una carpeta nueva.

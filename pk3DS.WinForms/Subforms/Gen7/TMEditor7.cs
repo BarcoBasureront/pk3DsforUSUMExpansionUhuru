@@ -35,7 +35,28 @@ public partial class TMEditor7 : Form
         GetList();
         B_Save.Enabled = B_RTM.Enabled = B_ImportTxt.Enabled = table != null;
         B_Expand.Enabled = table?.Layout == TMTable.Kind.Stock;
+        var fix = new Button { Text = "Fix Descriptions", Location = new System.Drawing.Point(255, 25), Size = new System.Drawing.Size(115, 23), Enabled = table != null };
+        fix.Click += B_FixDescriptions_Click;
+        Controls.Add(fix);
         dgvTM.CellValueChanged += (_, _) => dirty = true;
+    }
+
+    private static int SyncDescriptions(ushort[] items, ushort[] moves) =>
+        Main.Config.SyncItemTextFromMoves(items.Zip(moves, (item, move) => ((int)item, (int)move)).ToList());
+
+    private void B_FixDescriptions_Click(object sender, EventArgs e)
+    {
+        if (dirty)
+        {
+            WinFormsUtil.Alert("Save your TM changes first; saving also fixes the descriptions.");
+            return;
+        }
+        byte[] fresh = FreshCodeBin();
+        if (fresh == null) return;
+        int languages = SyncDescriptions(table.ReadItems(fresh), table.ReadMoves(fresh));
+        WinFormsUtil.Alert(languages == 0
+            ? "The TM descriptions already match their moves."
+            : $"TM descriptions fixed in {languages} language(s).");
     }
 
     private byte[] FreshCodeBin()
@@ -72,14 +93,8 @@ public partial class TMEditor7 : Form
         { WinFormsUtil.Alert("TM save was refused or declined; nothing was written."); return false; }
         data = fresh;
 
-        // Descriptions: only for slots whose move changed.
-        var flavor = Main.Config.GetText(TextName.ItemFlavor);
-        var moveFlavor = Main.Config.GetText(TextName.MoveFlavor);
-        bool textChanged = false;
-        for (int i = 0; i < moves.Length; i++)
-            if (moves[i] != openMoves[i] && items[i] < flavor.Length && moves[i] < moveFlavor.Length)
-            { flavor[items[i]] = moveFlavor[moves[i]]; textChanged = true; }
-        if (textChanged) { Main.Config.SetText(TextName.ItemFlavor, flavor); Main.Config.SaveText(TextName.ItemFlavor); }
+        // Descriptions: every slot, in every language of the ROM.
+        SyncDescriptions(items, moves);
 
         // Compatibility follows moved moves.
         var from = TMCompat.FromSlots(openMoves, moves);

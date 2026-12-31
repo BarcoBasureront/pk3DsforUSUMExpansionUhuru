@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 env:
-  RELEASE_TAG: v3
+  RELEASE_TAG: v4
 
 jobs:
   release:

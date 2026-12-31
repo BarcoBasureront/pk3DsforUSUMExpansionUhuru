@@ -437,6 +437,66 @@ public class GameConfig
     private string _spanishCheckedFor;
     private bool _spanishIsKorean;
 
+    /// <summary>
+    /// Copies each move's description onto the given item (a TM's bag text), in every language of the ROM, so it is right
+    /// whatever language the game is played in and whatever language is selected here. Returns how many languages changed.
+    /// </summary>
+    public int SyncItemTextFromMoves(System.Collections.Generic.IReadOnlyList<(int Item, int Move)> pairs)
+    {
+        var items = GetGameText(TextName.ItemFlavor);
+        var moves = GetGameText(TextName.MoveFlavor);
+        if (items == null || moves == null || pairs == null || pairs.Count == 0) return 0;
+
+        bool Copy(string[] itemText, string[] moveText)
+        {
+            bool changed = false;
+            foreach (var (item, move) in pairs)
+            {
+                if (item <= 0 || item >= itemText.Length || move <= 0 || move >= moveText.Length) continue;
+                if (string.IsNullOrWhiteSpace(moveText[move]) || itemText[item] == moveText[move]) continue;
+                itemText[item] = moveText[move];
+                changed = true;
+            }
+            return changed;
+        }
+
+        int languages = 0;
+
+        // The selected language goes through the text already in memory, so a later save does not undo it.
+        string[] current = GetText(TextName.ItemFlavor);
+        if (Copy(current, GetText(TextName.MoveFlavor)))
+        {
+            SetText(TextName.ItemFlavor, current);
+            SaveText(TextName.ItemFlavor);
+            languages++;
+        }
+
+        var gr = GetGARCReference("gametext");
+        if (gr == null || !gr.LanguageVariant) return languages;
+        for (int slot = 0; slot < 10; slot++)
+        {
+            if (slot == TextLanguage) continue;
+            try
+            {
+                if (!File.Exists(Path.Combine(RomFS, gr.GetRelativeGARC(slot, gr.Name).Reference))) continue;
+                var garc = LoadTextGarc(gr, slot);
+                var files = garc.Files;
+                if (items.Index >= files.Length || moves.Index >= files.Length) continue;
+                string[] itemText = new TextFile(this, files[items.Index], RemapCharacters).Lines;
+                if (!Copy(itemText, new TextFile(this, files[moves.Index], RemapCharacters).Lines)) continue;
+                files[items.Index] = TextFile.GetBytes(this, itemText);
+                garc.Files = files;
+                garc.Save();
+                languages++;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Could not update the TM descriptions of language {slot}: {ex.Message}");
+            }
+        }
+        return languages;
+    }
+
     public int TextLanguage
     {
         get

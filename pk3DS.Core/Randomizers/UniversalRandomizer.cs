@@ -3399,7 +3399,7 @@ public class UniversalRandomizer
 
             ushort[] tmItems = t.ReadItems(code);
             t.Write(code, tmlist, tmItems);
-            SyncTMDescriptions(tmItems, tmlist, tmOriginal);
+            SyncTMDescriptions(tmItems, tmlist);
             if (readOnly)
             {
                 // Uhuru: same in-place write the TM editor uses (same size, must miss every Uhuru code region).
@@ -3534,26 +3534,14 @@ public class UniversalRandomizer
     }
 
     // A TM's bag description is the text of the move it taught originally; copy the new move's description over it.
-    private void SyncTMDescriptions(ushort[] items, ushort[] moves, ushort[] before)
+    private void SyncTMDescriptions(ushort[] items, ushort[] moves)
     {
         try
         {
-            string[] flavor = Config.GetText(TextName.ItemFlavor);
-            string[] moveFlavor = Config.GetText(TextName.MoveFlavor);
-            if (flavor == null || moveFlavor == null) return;
-            bool changed = false;
+            var pairs = new List<(int, int)>();
             for (int i = 0; i < items.Length && i < moves.Length; i++)
-            {
-                if (before != null && i < before.Length && before[i] == moves[i]) continue;
-                if (items[i] <= 0 || items[i] >= flavor.Length || moves[i] <= 0 || moves[i] >= moveFlavor.Length) continue;
-                flavor[items[i]] = moveFlavor[moves[i]];
-                changed = true;
-            }
-            if (changed)
-            {
-                Config.SetText(TextName.ItemFlavor, flavor);
-                Config.SaveText(TextName.ItemFlavor);
-            }
+                pairs.Add((items[i], moves[i]));
+            Config.SyncItemTextFromMoves(pairs);
         }
         catch (Exception)
         {
